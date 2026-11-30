@@ -7,6 +7,7 @@ public static class GreeterArgs
     {
         string? name = null;
         var shout = false;
+        var bye = false;
         // No arguments at all greets three times; any argument (even an unrecognised one) keeps the default of 1.
         var times = args.Count == 0 ? 3 : 1;
         for (var i = 0; i < args.Count; i++)
@@ -19,6 +20,10 @@ public static class GreeterArgs
             {
                 shout = true;
             }
+            else if (args[i] == "--bye")
+            {
+                bye = true;
+            }
             else if (args[i] == "--times")
             {
                 // A following flag (e.g. "--shout") is not a value: leave it for the loop.
@@ -29,7 +34,7 @@ public static class GreeterArgs
             }
         }
 
-        var line = Greeting.Text(name);
+        var line = bye ? Greeting.Farewell(name) : Greeting.Text(name);
         if (shout)
         {
             line = line.ToUpperInvariant();
