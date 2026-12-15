@@ -145,4 +145,72 @@ public class GreeterArgsTests
         var lines = Lines(GreeterArgs.Run(["--times", "--bye"]));
         Assert.Equal(["Goodbye, world!"], lines);
     }
+
+    [Theory]
+    [InlineData("fr", "Bonjour, monde!")]
+    [InlineData("es", "Hola, mundo!")]
+    public void Lang_greets_the_world_once_in_that_language(string code, string expected) =>
+        Assert.Equal(expected, GreeterArgs.Run(["--lang", code]));
+
+    [Theory]
+    [InlineData("fr", "Au revoir, monde!")]
+    [InlineData("es", "Adiós, mundo!")]
+    public void Lang_with_bye_says_goodbye_in_that_language(string code, string expected)
+    {
+        Assert.Equal(expected, GreeterArgs.Run(["--lang", code, "--bye"]));
+        Assert.Equal(expected, GreeterArgs.Run(["--bye", "--lang", code]));
+    }
+
+    [Fact]
+    public void Lang_en_greets_in_English()
+    {
+        Assert.Equal("Hello, world!", GreeterArgs.Run(["--lang", "en"]));
+        // "en" is taken as a value, so it also replaces an earlier language.
+        Assert.Equal("Hello, world!", GreeterArgs.Run(["--lang", "fr", "--lang", "en"]));
+    }
+
+    [Theory]
+    [InlineData("FR", "Bonjour, monde!")]
+    [InlineData("Es", "Hola, mundo!")]
+    public void Lang_code_works_in_any_case(string code, string expected) =>
+        Assert.Equal(expected, GreeterArgs.Run(["--lang", code]));
+
+    [Theory]
+    [InlineData("de")]
+    [InlineData("fr-FR")]
+    [InlineData("es-MX")]
+    [InlineData("")]
+    public void Lang_unsupported_code_greets_in_English(string code) =>
+        Assert.Equal("Hello, world!", GreeterArgs.Run(["--lang", code]));
+
+    [Fact]
+    public void Lang_without_code_greets_in_English() =>
+        Assert.Equal("Hello, world!", GreeterArgs.Run(["--lang"]));
+
+    [Fact]
+    public void Lang_followed_by_shout_does_not_swallow_shout() =>
+        Assert.Equal("HELLO, WORLD!", GreeterArgs.Run(["--lang", "--shout"]));
+
+    [Fact]
+    public void Lang_given_twice_uses_the_last_one() =>
+        Assert.Equal("Hola, mundo!", GreeterArgs.Run(["--lang", "fr", "--lang", "es"]));
+
+    [Fact]
+    public void Lang_given_again_without_code_keeps_the_earlier_one() =>
+        Assert.Equal("Bonjour, monde!", GreeterArgs.Run(["--lang", "fr", "--lang"]));
+
+    [Fact]
+    public void Lang_es_bye_shout_shouts_the_accented_farewell() =>
+        Assert.Equal("ADIÓS, MUNDO!", GreeterArgs.Run(["--lang", "es", "--bye", "--shout"]));
+
+    [Fact]
+    public void Lang_with_name_and_times_greets_that_name_three_times()
+    {
+        var lines = Lines(GreeterArgs.Run(["--lang", "fr", "--name", "Ada", "--times", "3"]));
+        Assert.Equal(["Bonjour, Ada!", "Bonjour, Ada!", "Bonjour, Ada!"], lines);
+    }
+
+    [Fact]
+    public void Name_takes_lang_as_its_value() =>
+        Assert.Equal("Hello, --lang!", GreeterArgs.Run(["--name", "--lang"]));
 }
