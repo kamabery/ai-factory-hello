@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace Hello.Tests;
 
 public class GreeterArgsTests
@@ -213,4 +215,73 @@ public class GreeterArgsTests
     [Fact]
     public void Name_takes_lang_as_its_value() =>
         Assert.Equal("Hello, --lang!", GreeterArgs.Run(["--name", "--lang"]));
+
+    [Fact]
+    public void Json_with_name_prints_the_greeting_as_an_object() =>
+        Assert.Equal("""{"greeting": "Hello, Ada!"}""", GreeterArgs.Run(["--name", "Ada", "--json"]));
+
+    [Fact]
+    public void Json_alone_greets_the_world_once() =>
+        Assert.Equal("""{"greeting": "Hello, world!"}""", GreeterArgs.Run(["--json"]));
+
+    [Fact]
+    public void Json_times_three_prints_one_object_per_line()
+    {
+        const string line = """{"greeting": "Hello, world!"}""";
+        Assert.Equal(
+            string.Join(Environment.NewLine, line, line, line),
+            GreeterArgs.Run(["--json", "--times", "3"]));
+    }
+
+    [Fact]
+    public void Json_with_shout_shouts_only_the_greeting_text() =>
+        Assert.Equal("""{"greeting": "HELLO, ADA!"}""", GreeterArgs.Run(["--json", "--shout", "--name", "Ada"]));
+
+    [Fact]
+    public void Json_with_bye_keeps_the_greeting_key() =>
+        Assert.Equal("""{"greeting": "Goodbye, Ada!"}""", GreeterArgs.Run(["--json", "--bye", "--name", "Ada"]));
+
+    [Fact]
+    public void Json_prints_accented_letters_as_they_are() =>
+        Assert.Equal("""{"greeting": "Adiós, mundo!"}""", GreeterArgs.Run(["--json", "--lang", "es", "--bye"]));
+
+    [Fact]
+    public void Json_works_in_any_position()
+    {
+        const string line = """{"greeting": "HELLO, ADA!"}""";
+        var expected = string.Join(Environment.NewLine, line, line, line);
+        Assert.Equal(expected, GreeterArgs.Run(["--json", "--name", "Ada", "--shout", "--times", "3"]));
+        Assert.Equal(expected, GreeterArgs.Run(["--name", "Ada", "--json", "--shout", "--times", "3"]));
+        Assert.Equal(expected, GreeterArgs.Run(["--name", "Ada", "--shout", "--json", "--times", "3"]));
+        Assert.Equal(expected, GreeterArgs.Run(["--name", "Ada", "--shout", "--times", "3", "--json"]));
+    }
+
+    [Theory]
+    [InlineData("--times")]
+    [InlineData("--lang")]
+    public void Json_after_a_flag_without_value_is_not_swallowed(string flag) =>
+        Assert.Equal("""{"greeting": "Hello, world!"}""", GreeterArgs.Run([flag, "--json"]));
+
+    [Theory]
+    [InlineData("Ada \"the first\" Lovelace")]
+    [InlineData("Ada\\new")]
+    [InlineData("Ada\nLovelace")]
+    [InlineData("Ada\r\nLovelace")]
+    public void Json_escapes_special_characters_in_the_name(string name)
+    {
+        AssertSameGreeting(["--name", name]);
+        AssertSameGreeting(["--name", name, "--shout"]);
+
+        static void AssertSameGreeting(string[] args)
+        {
+            var output = GreeterArgs.Run([.. args, "--json"]);
+            Assert.DoesNotContain('\n', output);
+            Assert.DoesNotContain('\r', output);
+
+            using var json = JsonDocument.Parse(output);
+            var property = Assert.Single(json.RootElement.EnumerateObject());
+            Assert.Equal("greeting", property.Name);
+            Assert.Equal(GreeterArgs.Run(args), property.Value.GetString());
+        }
+    }
 }
