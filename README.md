@@ -19,6 +19,7 @@ dotnet run --project src/Hello -- --name Ada --shout --times 3   # HELLO, ADA! o
 dotnet run --project src/Hello -- --bye --name Ada   # Goodbye, Ada!
 dotnet run --project src/Hello -- --lang fr    # Bonjour, monde!
 dotnet run --project src/Hello -- --lang es --bye   # Adiós, mundo!
+dotnet run --project src/Hello -- --name Ada --json   # {"greeting": "Hello, Ada!"}
 ```
 
 `--name <name>` says who to greet; with no name (or a blank one) the app greets the world.
@@ -44,3 +45,8 @@ non-number or a missing value falls back to 1; there is no upper limit. It combi
 An unsupported code (`de`, and regional ones such as `fr-FR`) or a missing one falls back to English, with no
 message. When `--lang` is given more than once, the last code wins. It combines with the other flags in any
 order. The app always writes UTF-8.
+
+`--json` prints each greeting as a JSON object instead of plain text, for scripts to parse. With `--times` it
+prints one object per line, with no array around them. It combines with the other flags in any order: the key is
+always `greeting`, also with `--bye`, and `--shout` upper-cases only the greeting text. Accented letters appear as
+they are.

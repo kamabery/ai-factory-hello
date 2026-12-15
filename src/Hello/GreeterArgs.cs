@@ -8,6 +8,7 @@ public static class GreeterArgs
         string? name = null;
         var shout = false;
         var bye = false;
+        var json = false;
         var language = Language.English;
         // No arguments at all greets three times; any argument (even an unrecognised one) keeps the default of 1.
         var times = args.Count == 0 ? 3 : 1;
@@ -24,6 +25,10 @@ public static class GreeterArgs
             else if (args[i] == "--bye")
             {
                 bye = true;
+            }
+            else if (args[i] == "--json")
+            {
+                json = true;
             }
             else if (args[i] == "--times")
             {
@@ -47,6 +52,12 @@ public static class GreeterArgs
         if (shout)
         {
             line = line.ToUpperInvariant();
+        }
+
+        // After the shouting, which must not reach the key or the escapes.
+        if (json)
+        {
+            line = JsonLine.Format(line);
         }
 
         return string.Join(Environment.NewLine, Enumerable.Repeat(line, times));
