@@ -17,6 +17,8 @@ dotnet run --project src/Hello -- --name Ada   # Hello, Ada!
 dotnet run --project src/Hello -- --times 3    # Hello, world! on 3 lines
 dotnet run --project src/Hello -- --name Ada --shout --times 3   # HELLO, ADA! on 3 lines
 dotnet run --project src/Hello -- --bye --name Ada   # Goodbye, Ada!
+dotnet run --project src/Hello -- --lang fr    # Bonjour, monde!
+dotnet run --project src/Hello -- --lang es --bye   # Adiós, mundo!
 ```
 
 `--name <name>` says who to greet; with no name (or a blank one) the app greets the world.
@@ -30,3 +32,15 @@ non-number or a missing value falls back to 1; there is no upper limit. It combi
 
 `--bye` says `Goodbye` instead of `Hello` (`Goodbye, world!` with no name) and combines with `--name`,
 `--shout` and `--times` in any order.
+
+`--lang <code>` picks the language, in any case of the code:
+
+| Code | Greeting | With `--bye` |
+|---|---|---|
+| `en` (the default) | `Hello, world!` | `Goodbye, world!` |
+| `fr` | `Bonjour, monde!` | `Au revoir, monde!` |
+| `es` | `Hola, mundo!` | `Adiós, mundo!` |
+
+An unsupported code (`de`, and regional ones such as `fr-FR`) or a missing one falls back to English, with no
+message. When `--lang` is given more than once, the last code wins. It combines with the other flags in any
+order. The app always writes UTF-8.

@@ -8,6 +8,7 @@ public static class GreeterArgs
         string? name = null;
         var shout = false;
         var bye = false;
+        var language = Language.English;
         // No arguments at all greets three times; any argument (even an unrecognised one) keeps the default of 1.
         var times = args.Count == 0 ? 3 : 1;
         for (var i = 0; i < args.Count; i++)
@@ -32,9 +33,17 @@ public static class GreeterArgs
                     times = ParseTimes(args[++i]);
                 }
             }
+            else if (args[i] == "--lang")
+            {
+                // As with --times, a following flag is not a value, and a missing one keeps what was set before.
+                if (i + 1 < args.Count && !args[i + 1].StartsWith("--", StringComparison.Ordinal))
+                {
+                    language = Language.FromCode(args[++i]);
+                }
+            }
         }
 
-        var line = bye ? Greeting.Farewell(name) : Greeting.Text(name);
+        var line = bye ? Greeting.Farewell(name, language) : Greeting.Text(name, language);
         if (shout)
         {
             line = line.ToUpperInvariant();
