@@ -20,6 +20,7 @@ dotnet run --project src/Hello -- --bye --name Ada   # Goodbye, Ada!
 dotnet run --project src/Hello -- --lang fr    # Bonjour, monde!
 dotnet run --project src/Hello -- --lang es --bye   # Adiós, mundo!
 dotnet run --project src/Hello -- --name Ada --json   # {"greeting": "Hello, Ada!"}
+dotnet run --project src/Hello -- --name Ada --out greeting.txt   # Saved to greeting.txt
 ```
 
 `--name <name>` says who to greet; with no name (or a blank one) the app greets the world.
@@ -50,3 +51,10 @@ order. The app always writes UTF-8.
 prints one object per line, with no array around them. It combines with the other flags in any order: the key is
 always `greeting`, also with `--bye`, and `--shout` upper-cases only the greeting text. Accented letters appear as
 they are.
+
+`--out <file>` writes what the app would have printed to that file, in UTF-8 without a byte order mark, and prints
+`Saved to <file>` instead. It never replaces a file that already exists, and does not create folders: in both cases,
+and whenever the file cannot be written, the app prints `Could not write <file>` to standard error and exits with
+code 1. With no value, or followed by another flag, `--out` is ignored and the greeting is printed. When it is given
+more than once, the last file wins. It combines with the other flags in any order; on its own it writes one greeting,
+not 3, because it is an argument.

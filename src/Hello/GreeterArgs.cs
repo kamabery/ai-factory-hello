@@ -1,11 +1,18 @@
 namespace Hello;
 
-/// <summary>Turns the command-line arguments into the text the app prints.</summary>
+/// <summary>What the arguments ask for: the text, and the file to write it to (null for the console).</summary>
+public sealed record GreeterRequest(string Text, string? OutFile);
+
+/// <summary>Turns the command-line arguments into the text the app prints and where it goes.</summary>
 public static class GreeterArgs
 {
-    public static string Run(IReadOnlyList<string> args)
+    /// <summary>Only the text, without a line end after the last line.</summary>
+    public static string Run(IReadOnlyList<string> args) => Parse(args).Text;
+
+    public static GreeterRequest Parse(IReadOnlyList<string> args)
     {
         string? name = null;
+        string? outFile = null;
         var shout = false;
         var bye = false;
         var json = false;
@@ -46,6 +53,14 @@ public static class GreeterArgs
                     language = Language.FromCode(args[++i]);
                 }
             }
+            else if (args[i] == "--out")
+            {
+                // As with --lang.
+                if (i + 1 < args.Count && !args[i + 1].StartsWith("--", StringComparison.Ordinal))
+                {
+                    outFile = args[++i];
+                }
+            }
         }
 
         var line = bye ? Greeting.Farewell(name, language) : Greeting.Text(name, language);
@@ -60,7 +75,7 @@ public static class GreeterArgs
             line = JsonLine.Format(line);
         }
 
-        return string.Join(Environment.NewLine, Enumerable.Repeat(line, times));
+        return new GreeterRequest(string.Join(Environment.NewLine, Enumerable.Repeat(line, times)), outFile);
     }
 
     /// <summary>A positive whole number, or 1 for anything else (zero, negative, non-number, overflow).</summary>
