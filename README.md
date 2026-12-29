@@ -53,7 +53,8 @@ always `greeting`, also with `--bye`, and `--shout` upper-cases only the greetin
 they are.
 
 `--out <file>` writes what the app would have printed to that file, in UTF-8 without a byte order mark, and prints
-`Saved to <file>` instead. It replaces a file that already exists, but does not create folders: when the file cannot
-be written, the app prints `Could not write <file>` to standard error and exits with code 1. With no value, or
-followed by another flag, `--out` is ignored and the greeting is printed. When it is given more than once, the last
-file wins. It combines with the other flags in any order.
+`Saved to <file>` instead. It never replaces a file that already exists, and does not create folders: in both cases,
+and whenever the file cannot be written, the app prints `Could not write <file>` to standard error and exits with
+code 1. With no value, or followed by another flag, `--out` is ignored and the greeting is printed. When it is given
+more than once, the last file wins. It combines with the other flags in any order; on its own it writes one greeting,
+not 3, because it is an argument.
