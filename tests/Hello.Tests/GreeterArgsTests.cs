@@ -151,12 +151,18 @@ public class GreeterArgsTests
     [Theory]
     [InlineData("fr", "Bonjour, monde!")]
     [InlineData("es", "Hola, mundo!")]
+    [InlineData("it", "Ciao, mondo!")]
     public void Lang_greets_the_world_once_in_that_language(string code, string expected) =>
         Assert.Equal(expected, GreeterArgs.Run(["--lang", code]));
+
+    [Fact]
+    public void Lang_it_with_name_greets_that_name_in_Italian() =>
+        Assert.Equal("Ciao, Ada!", GreeterArgs.Run(["--lang", "it", "--name", "Ada"]));
 
     [Theory]
     [InlineData("fr", "Au revoir, monde!")]
     [InlineData("es", "Adiós, mundo!")]
+    [InlineData("it", "Arrivederci, mondo!")]
     public void Lang_with_bye_says_goodbye_in_that_language(string code, string expected)
     {
         Assert.Equal(expected, GreeterArgs.Run(["--lang", code, "--bye"]));
@@ -174,6 +180,7 @@ public class GreeterArgsTests
     [Theory]
     [InlineData("FR", "Bonjour, monde!")]
     [InlineData("Es", "Hola, mundo!")]
+    [InlineData("IT", "Ciao, mondo!")]
     public void Lang_code_works_in_any_case(string code, string expected) =>
         Assert.Equal(expected, GreeterArgs.Run(["--lang", code]));
 
@@ -181,6 +188,7 @@ public class GreeterArgsTests
     [InlineData("de")]
     [InlineData("fr-FR")]
     [InlineData("es-MX")]
+    [InlineData("it-IT")]
     [InlineData("")]
     public void Lang_unsupported_code_greets_in_English(string code) =>
         Assert.Equal("Hello, world!", GreeterArgs.Run(["--lang", code]));

@@ -41,6 +41,7 @@ non-number or a missing value falls back to 1; there is no upper limit. It combi
 | `en` (the default) | `Hello, world!` | `Goodbye, world!` |
 | `fr` | `Bonjour, monde!` | `Au revoir, monde!` |
 | `es` | `Hola, mundo!` | `Adiós, mundo!` |
+| `it` | `Ciao, mondo!` | `Arrivederci, mondo!` |
 
 An unsupported code (`de`, and regional ones such as `fr-FR`) or a missing one falls back to English, with no
 message. When `--lang` is given more than once, the last code wins. It combines with the other flags in any
