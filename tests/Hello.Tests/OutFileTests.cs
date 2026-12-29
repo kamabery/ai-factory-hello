@@ -43,13 +43,30 @@ public sealed class OutFileTests : IDisposable
     }
 
     [Fact]
-    public void Out_replaces_what_the_file_held()
+    public void Out_refuses_a_file_that_exists_and_leaves_it_as_it_was()
     {
-        File.WriteAllText(PathOf("greeting.txt"), "Something much longer than the greeting that replaces it.");
+        File.WriteAllText(PathOf("notes.txt"), "My notes.");
 
-        RunApp("--name", "Ada", "--out", "greeting.txt");
+        var run = RunApp("--name", "Ada", "--out", "notes.txt");
 
-        Assert.Equal(Line("Hello, Ada!"), File.ReadAllText(PathOf("greeting.txt")));
+        Assert.Equal(new AppRun(1, "", Line("Could not write notes.txt")), run);
+        Assert.Equal("My notes.", File.ReadAllText(PathOf("notes.txt")));
+        Assert.Equal([PathOf("notes.txt")], Directory.GetFileSystemEntries(_folder));
+    }
+
+    [Fact]
+    public void Out_replaces_a_character_that_is_not_valid_as_the_console_does()
+    {
+        // In this process: half a surrogate pair may not survive being passed to another one.
+        using var output = new StringWriter();
+        using var error = new StringWriter();
+
+        var exitCode = App.Run(["--name", "A\ud800", "--out", PathOf("greeting.txt")], output, error);
+
+        Assert.Equal(
+            new AppRun(0, Line($"Saved to {PathOf("greeting.txt")}"), ""),
+            new AppRun(exitCode, output.ToString(), error.ToString()));
+        Assert.Equal(Encoding.UTF8.GetBytes(Line("Hello, A\ufffd!")), File.ReadAllBytes(PathOf("greeting.txt")));
     }
 
     [Fact]
